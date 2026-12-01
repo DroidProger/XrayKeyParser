@@ -106,6 +106,15 @@ Timeout for ping in seconds. Default is 2 sec, if it not set.
             ],
             "configcount":2,
             "parsetoptobot":true
+        },
+        {
+            "url":"/some/local/file.txt", (or C:\path\to\file.txt for windows)
+            "mask":[
+                "vless://",
+                "vmess://"
+            ],
+            "configcount":3,
+            "parsetoptobot":true 
         }
     ]
 ```
