@@ -20,6 +20,7 @@ import (
 )
 
 var config Config
+
 var linksCount int
 
 var xrSsConfigs []XrayConf
@@ -29,6 +30,7 @@ var xrTrConfigs []XrayConf
 var parseresult ParseResult
 
 var confToSave int = 0
+var confTSMu sync.Mutex
 var ssConfToSave int = 0
 var vlessConfToSave int = 0
 var vmessConfToSave int = 0
@@ -331,7 +333,7 @@ func parseUp(link Link, body string) {
 				if mask == _mask {
 					c := i + lm
 					var added bool
-					for c <= lastPos {
+					for c < lastPos {
 						if body[c] == '#' || body[c] == ' ' || body[c] == '<' || body[c] == '\\' { //
 							str := body[i+lm : c]
 							if mask == "ss://" {
@@ -385,7 +387,7 @@ func parseDown(link Link, body string) {
 				if mask == _mask {
 					c := em //i + lm
 					var added bool
-					for c <= lastPos {
+					for c < lastPos {
 						if body[c] == '#' || body[c] == ' ' || body[c] == '<' || body[c] == '\\' { //
 							str := body[i+lm : c] //
 							if mask == "ss://" {
@@ -410,7 +412,7 @@ func parseDown(link Link, body string) {
 					if added {
 						count = count - 1
 					}
-					i = c
+					i = c - 1
 				}
 
 			}
@@ -430,30 +432,57 @@ func parse(link Link, body string) {
 	}
 }
 
+func isLocalPath(path string) bool {
+	if path[0] == '/' || path[1] == ':' { // linux path starts with / windows X:
+		return true
+	}
+	return false
+}
+
 func getHtml(link Link, wg *sync.WaitGroup) {
 	defer wg.Done()
-	response, err := http.Get(link.Url)
-	if err != nil {
-		fmt.Println("Unable to connect to server:", err)
-	} else if response.StatusCode == 200 {
-		defer response.Body.Close()
-		body, err := io.ReadAll(response.Body)
-		if err != nil {
-			fmt.Println("Unable to read html body:", err)
-		} else {
-			if link.IsSubscription {
-				data, err := base64.StdEncoding.DecodeString(string(body[:]))
-				if err != nil {
-					fmt.Println("error:", err)
-					return
-				}
-				body = data
+	// if link.Url is local
+	if isLocalPath(link.Url) {
+		if fileExists(link.Url) {
+			file, err := os.Open(link.Url)
+			if err != nil { //
+				fmt.Println("Unable to create file:", err)
 			}
-			parse(link, string(body))
+			defer file.Close()
+			body, err := os.ReadFile(link.Url)
+			if err != nil {
+				fmt.Println("Unable to read file:", err)
+			} else {
+				parse(link, string(body))
+			}
+		} else {
+			fmt.Println("File not exist", link.Url)
 		}
 	} else {
-		fmt.Println("Unable to get html:", err)
+		response, err := http.Get(link.Url)
+		if err != nil {
+			fmt.Println("Unable to connect to server:", err)
+		} else if response.StatusCode == 200 {
+			defer response.Body.Close()
+			body, err := io.ReadAll(response.Body)
+			if err != nil {
+				fmt.Println("Unable to read html body:", err)
+			} else {
+				if link.IsSubscription {
+					data, err := base64.StdEncoding.DecodeString(string(body[:]))
+					if err != nil {
+						fmt.Println("error:", err)
+						return
+					}
+					body = data
+				}
+				parse(link, string(body))
+			}
+		} else {
+			fmt.Println("Unable to get html:", err)
+		}
 	}
+
 }
 
 func saveParseResult(resFile os.File) bool {
