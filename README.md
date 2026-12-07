@@ -119,6 +119,7 @@ Timeout for ping in seconds. Default is 2 sec, if it not set.
     ]
 ```
 Links for parsing. In this section 
+
 ```
   "configcount" 
 ```
@@ -133,13 +134,14 @@ if true parsing will done from top to bottom.
   "isSubscription"
 ```
 set it to "true" if link is for base64 subscription format, otherwise set it to "false" or do not use
+#### WARNING Keys must be separate by # in local file 
 
 The following block of parameters is used to filter ip addresses by country. Because some genius makes servers(for example shadowsocks) in country with powerfull censorship, like Russia. You can exclude this ip from use if it belongs to a specific country.
 
 ```
 "ipcheckserver"
 ```
-Url to check if parsed IP address belongs to a country you don't want to connect to.
+Url to check if parsed IP address belongs to a country you don't want(or want) to connect to.
 
 ```
 "ipcheckkey"
