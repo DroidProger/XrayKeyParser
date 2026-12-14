@@ -358,8 +358,8 @@ func parseUp(link Link, body string) {
 					if added {
 						count = count - 1
 					}
-					i = i - 10
-					lastPos = i
+					//i = i - 10
+					//lastPos = i
 				}
 			}
 		}
@@ -514,7 +514,7 @@ func main() {
 			fmt.Println("help not ready")
 			os.Exit(1)
 		} else if args[1] == "version" {
-			fmt.Println("version 1.0")
+			fmt.Println("version 1.4.3")
 			os.Exit(1)
 		} else {
 			path := args[1]

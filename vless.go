@@ -121,8 +121,14 @@ func createVlessServerConfig(uid_ser string, params string) (errstr string) {
 					if ok {
 						user.Flow = flow
 					}
+				default:
+					return "encription parametr is not recognised"
 				}
+			} else {
+				return "vless without TLS or other encryption is prohibited"
 			}
+		} else {
+			return "vless without stream settings is not usable"
 		}
 		conf.Users = append(conf.Users, *user)
 		xrconf := new(XrayConf)
@@ -131,8 +137,10 @@ func createVlessServerConfig(uid_ser string, params string) (errstr string) {
 		servers.Vless = append(servers.Vless, *conf)
 		xrconf.Settings = servers
 		xrconf.StreamSet = *streamSettings
+		confTSMu.Lock()
 		confToSave++
 		xrconf.Tag = config.Tag + strconv.Itoa(confToSave) //config.VlessTag + strconv.Itoa(len(xrVlConfigs)+1)
+		confTSMu.Unlock()
 		xrVlConfigs = append(xrVlConfigs, *xrconf)
 		vlessConfToSave = vlessConfToSave + 1
 	}
