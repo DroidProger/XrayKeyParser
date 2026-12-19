@@ -514,7 +514,7 @@ func main() {
 			fmt.Println("help not ready")
 			os.Exit(1)
 		} else if args[1] == "version" {
-			fmt.Println("version 1.4.3")
+			fmt.Println("version 1.4.4")
 			os.Exit(1)
 		} else {
 			path := args[1]

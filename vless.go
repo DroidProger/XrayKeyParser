@@ -122,7 +122,7 @@ func createVlessServerConfig(uid_ser string, params string) (errstr string) {
 						user.Flow = flow
 					}
 				default:
-					return "encription parametr is not recognised"
+					return "vless encription parametr is not recognised"
 				}
 			} else {
 				return "vless without TLS or other encryption is prohibited"

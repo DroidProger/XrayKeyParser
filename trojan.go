@@ -85,8 +85,6 @@ func createTrojanServerConfig(ser_passw string, params string) (errstr string) {
 				case "grpc":
 					grpspar := createGrpcParams(paramsMap)
 					streamSettings.GrpcSettings = grpspar
-				case "xhttp":
-					//
 				}
 			}
 			sec, ok := paramsMap["security"]
@@ -96,8 +94,14 @@ func createTrojanServerConfig(ser_passw string, params string) (errstr string) {
 				case "tls":
 					tlsset := createTlsParams(paramsMap)
 					streamSettings.TlsSettings = tlsset
+				default:
+					return "trojan encription parametr is not recognised"
 				}
+			} else {
+				return "trojan without TLS or other encryption is prohibited"
 			}
+		} else {
+			return "trojan without stream settings is not usable"
 		}
 		xrconf := new(XrayConf)
 		xrconf.Protocol = "trojan"
@@ -105,8 +109,10 @@ func createTrojanServerConfig(ser_passw string, params string) (errstr string) {
 		servers.Trojan = append(servers.Trojan, *conf)
 		xrconf.Settings = servers
 		xrconf.StreamSet = *streamSettings
+		confTSMu.Lock()
 		confToSave++
 		xrconf.Tag = config.Tag + strconv.Itoa(confToSave) //
+		confTSMu.Unlock()
 		xrTrConfigs = append(xrTrConfigs, *xrconf)
 		trojanConfToSave = trojanConfToSave + 1
 	}
